@@ -1,0 +1,86 @@
+# Docker Compose Configuration
+# Run: docker-compose up
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: bytea_postgres
+    environment:
+      POSTGRES_USER: bytea_user
+      POSTGRES_PASSWORD: bytea_password
+      POSTGRES_DB: bytea_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bytea_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bytea_backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://bytea_user:bytea_password@postgres:5432/bytea_platform
+      SECRET_KEY: your-secret-key-change-in-production
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRATION_HOURS: 24
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - uploads:/app/uploads
+    networks:
+      - bytea_network
+
+  # React Frontend (Optional)
+  frontend:
+    image: node:18-alpine
+    container_name: bytea_frontend
+    working_dir: /app
+    command: npm start
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:8000/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - bytea_network
+
+  # PgAdmin (Database Management UI)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: bytea_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@bytea.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - bytea_network
+
+volumes:
+  postgres_data:
+  uploads:
+
+networks:
+  bytea_network:
+    driver: bridge
