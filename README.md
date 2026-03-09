@@ -551,10 +551,10 @@ MIT License - See LICENSE file
 
 ## 👥 Team
 
-**By ByTea (Axis HackSprint)**
+**By ByTea**
 - Team Leader: Satvik Yadav
-- Members: Rani Rajput, Neha Kushwaha, Pratik Uppadhyay
-- College: Kanpur Institute Of Technology
+- Members: Aish Tiwari,Prateek nigam , Pratik Uppadhyay
+- College: Kanpur Institute Of Technology, PSIT
 
 ---
 
@@ -579,4 +579,4 @@ MIT License - See LICENSE file
 
 ---
 
-**Happy Coding! 🚀**
+
